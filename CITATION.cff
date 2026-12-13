@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "Jika memakai repositori ini, mohon sitasi seperti berikut."
+title: "Judul Proyek Kelompok C"
+authors:
+  - given-names: "Siti"
+    family-names: "Sarah"
+  - given-names: "Lilis"
+    family-names: "Japong"
+  - given-names: "Andi Zulfikar"
+    family-names: "Anope"
+  - given-names: "Sahrul"
+    family-names: "Wantogia"
+license: MIT
+repository-code: "https://github.com/sitisarah1207/UAS-TOPIK-KELOMPOKC"
