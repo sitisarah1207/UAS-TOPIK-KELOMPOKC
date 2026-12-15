@@ -58,3 +58,35 @@ def ambil_cuaca(lat, lon, tahun=2024):
     df.columns = ["datetime", "G", "T_amb", "ws"]
     df["datetime"] = pd.to_datetime(df["datetime"])
     return df.dropna().set_index("datetime")
+
+
+def baca_netcdf(path, resolusi="10min", buang_januari=True):
+    """Membaca dataset PV Module Operating Temperature (format NetCDF).
+
+    Parameter:
+        path (str): lokasi file .nc.
+        resolusi (str): selang waktu rata-rata, misalnya "10min".
+        buang_januari (bool): membuang Januari (ada periode tanpa data).
+
+    Mengembalikan:
+        pandas.DataFrame: kolom G (W/m2), T_amb (C), ws (m/s), T_mod (C),
+        dan ir_down (W/m2), dengan indeks waktu.
+    """
+    import xarray as xr
+
+    ds = xr.open_dataset(path)
+    df = pd.DataFrame({
+        "G": ds["poa_global"].to_series(),
+        "T_amb": ds["temp_air"].to_series(),
+        "ws": ds["wind_speed"].to_series(),
+        # rata-rata keempat sensor suhu belakang modul
+        "T_mod": ds["temp_pv"].mean(dim="position").to_series(),
+        "ir_down": ds["ir_down"].to_series(),
+    })
+    df.index.name = "datetime"
+    if resolusi:
+        df = df.resample(resolusi).mean()
+    df = df.dropna()
+    if buang_januari:
+        df = df[df.index.month != 1]
+    return df
