@@ -45,3 +45,31 @@ def kalibrasi_faiman(t_udara, irradiansi, kecepatan_angin, t_ukur):
 
     hasil = least_squares(selisih, x0=[25.0, 6.84], bounds=([5.0, 0.0], [80.0, 30.0]))
     return float(hasil.x[0]), float(hasil.x[1])
+
+
+def suhu_modul_dinamis(waktu_detik, t_udara, irradiansi, kecepatan_angin,
+                       u0=25.0, u1=6.84, tau=500.0):
+    """Menghitung suhu modul PV dengan model ODE orde satu.
+
+    Suhu modul bergerak menuju suhu Faiman dengan konstanta waktu tau.
+
+    Parameter:
+        waktu_detik (array): waktu dalam detik, naik monoton.
+        t_udara, irradiansi, kecepatan_angin: data masukan (array).
+        u0, u1 (float): koefisien model Faiman.
+        tau (float): konstanta waktu termal (detik).
+
+    Mengembalikan:
+        array: suhu modul (derajat C) pada setiap waktu.
+    """
+    import numpy as np
+    from scipy.integrate import solve_ivp
+
+    target = suhu_modul_faiman(t_udara, irradiansi, kecepatan_angin, u0, u1)
+
+    def turunan(t, suhu):
+        return (np.interp(t, waktu_detik, target) - suhu) / tau
+
+    hasil = solve_ivp(turunan, (waktu_detik[0], waktu_detik[-1]), [target[0]],
+                      t_eval=waktu_detik, max_step=tau)
+    return hasil.y[0]
